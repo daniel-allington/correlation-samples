@@ -85,7 +85,7 @@ ui <- fluidPage(
             sliderInput('sample.n',
                         'Sample N:',
                         min = 0,
-                        max = 1000,
+                        max = 2000,
                         step = 5,
                         value = 5)
         ),
