@@ -80,14 +80,14 @@ ui <- fluidPage(
                         'Population r:',
                         min = -.90,
                         max = .90,
-                        step = .1,
+                        step = .05,
                         value = 0),
             sliderInput('sample.n',
                         'Sample N:',
                         min = 0,
                         max = 1000,
-                        step = 10,
-                        value = 10)
+                        step = 5,
+                        value = 5)
         ),
 
         mainPanel(
