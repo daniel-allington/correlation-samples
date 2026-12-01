@@ -61,11 +61,34 @@ cor.plot <- function(r, n) {
   results <- d %>%
     cor.test(~ x + y, .)
   
+  xrange <- c(min(d$x), max(d$x))
+  
+  population.theoretical <- tibble(
+    x = xrange
+  ) %>%
+    mutate(
+      y = x * r
+    )
+  
+  sample.estimate <- tibble(
+    x = xrange) %>%
+    mutate(
+      y = x * results$estimate,
+      ymin = x * results$conf.int[1],
+      ymax = x * results$conf.int[2]
+      )
+  
   d %>%
     ggplot(
       aes(x = x, y = y)
     ) +
+    geom_line(data = population.theoretical, colour = 'red') +
     geom_point() +
+    geom_line(data = sample.estimate) +
+    geom_ribbon(
+      alpha = 0.25,
+      aes(ymin = ymin, ymax = ymax),
+      data = sample.estimate) +
     theme_bw() +
     ggtitle(results %>% apa.report)
 }
