@@ -54,7 +54,12 @@ correlated.variables <- function(r, n) {
     )
 }
 
-cor.plot <- function(r, n) {
+cor.plot <- function(
+    r, n,
+    include.population.r,
+    include.sample.r,
+    include.sample.ci
+    ) {
 
   d <- correlated.variables(r, n)
 
@@ -78,17 +83,30 @@ cor.plot <- function(r, n) {
       ymax = x * results$conf.int[2]
       )
   
-  d %>%
+  p <- d %>%
     ggplot(
       aes(x = x, y = y)
     ) +
-    geom_line(data = population.theoretical, colour = 'red') +
-    geom_point() +
-    geom_line(data = sample.estimate) +
-    geom_ribbon(
+    geom_point()
+  
+  
+  
+  if(include.population.r) {
+    p <- p + geom_line(data = population.theoretical, colour = 'red')
+  }
+  
+  if (include.sample.r) {
+    p <- p + geom_line(data = sample.estimate)
+  }
+  
+  if (include.sample.ci) {
+    p <- p + geom_ribbon(
       alpha = 0.25,
       aes(ymin = ymin, ymax = ymax),
-      data = sample.estimate) +
+      data = sample.estimate)
+  }
+  
+  p +
     theme_bw() +
     ggtitle(results %>% apa.report)
 }
@@ -110,7 +128,10 @@ ui <- fluidPage(
                         min = 0,
                         max = 2000,
                         step = 5,
-                        value = 5)
+                        value = 5),
+            checkboxInput('include.population.r', 'Plot population r', FALSE),
+            checkboxInput('include.sample.r', 'Plot sample r', FALSE),
+            checkboxInput('include.sample.ci', 'Plot sample 95% CI', FALSE)
         ),
 
         mainPanel(
@@ -122,7 +143,11 @@ ui <- fluidPage(
 server <- function(input, output) {
 
     output$corPlot <- renderPlot({
-      cor.plot(input$population.r, input$sample.n)
+      cor.plot(
+        input$population.r, input$sample.n,
+        input$include.population.r,
+        input$include.sample.r,
+        input$include.sample.ci)
     })
 }
 
